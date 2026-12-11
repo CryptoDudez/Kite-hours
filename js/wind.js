@@ -119,12 +119,13 @@ function evalDay(day, level){
 }
 
 /* ---------------- data ---------------- */
-const FORECAST_CACHE = 'kh.forecast';
+const FORECAST_CACHE = 'kh.forecast.gfs';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast?' + new URLSearchParams({
   latitude: SPOT.lat, longitude: SPOT.lon,
   hourly: 'wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m',
   daily: 'sunset,temperature_2m_max',
   wind_speed_unit: 'kn', timezone: 'Africa/Johannesburg', forecast_days: 16,
+  models: 'gfs_seamless',   // GFS — the same model as Windguru's main forecast line
 });
 
 async function getForecast(force){
@@ -250,6 +251,7 @@ const Wind = {
           <div class="day-right">
             <div class="badge ${r.verdict}">${verdictTxt}</div>
             <div class="day-hrs">${r.lessonHrs ? `${r.lessonHrs} hr day · ${r.window.from}–${r.window.to}` : '&nbsp;'}</div>
+            ${hrsIn(me(), r.date) ? `<div class="day-hrs" style="color:var(--teal)">✓ Logged ${fmt(hrsIn(me(), r.date))} hrs</div>` : ''}
           </div>
         </div>
         <div class="lv">${r.perLevel.map((s, n) => `<span class="${s}" title="Level ${n}">L${n}</span>`).join('')}</div>
@@ -297,7 +299,7 @@ const Wind = {
     const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
     const daysLeft = monthEnd.getDate() - now.getDate() + 1;
     // realistic: lesson days from the forecast that are still in this month
-    const usable = Wind.results.filter(r => !r.past && r.lessonHrs >= 2 && r.date.startsWith(ym));
+    const usable = Wind.results.filter(r => !r.past && r.lessonHrs >= 2 && r.date.startsWith(ym) && !hrsIn(p, r.date));
 
     let html = `<div class="pad" style="padding-bottom:6px;font-size:14px">
       <b>${fmt(done)}</b> of <b>${fmt(goal)}</b> hrs done · <b>${fmt(left)} hrs</b> to go · ${daysLeft} days left in ${MN[now.getMonth()]}</div>
