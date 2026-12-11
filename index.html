@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kite Hours">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f766e'/%3E%3Cpath d='M50 16 78 46 50 70 22 46Z' fill='%23fff'/%3E%3Cpath d='M50 70q-6 10 2 16' stroke='%23fff' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" id="touchIcon">
+<title>Kite Hours</title>
+<style>
+  :root{
+    --bg:#f4f8f8; --card:#ffffff; --ink:#12302e; --muted:#6b8583;
+    --teal:#0f766e; --teal-2:#14b8a6; --teal-soft:#e6f4f2; --line:#e3ecea;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0b1716; --card:#122220; --ink:#e7f3f1; --muted:#8aa6a3;
+      --teal:#2dd4bf; --teal-2:#5eead4; --teal-soft:#16302d; --line:#1e3532; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+  .hidden{display:none !important}
+  header{display:flex;align-items:center;justify-content:space-between;margin:8px 4px 18px}
+  h1{font-size:22px;margin:0;letter-spacing:-.02em}
+  h1 span{color:var(--teal)}
+  .icon-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;
+    padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+  .primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .big-btn{width:100%;padding:15px;font-size:16px;border-radius:14px;margin-top:6px}
+
+  /* Hero */
+  .hero{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;border-radius:22px;padding:20px 22px;
+    box-shadow:0 10px 30px -12px rgba(15,118,110,.6)}
+  .hero .hi{font-size:20px;font-weight:700;letter-spacing:-.01em}
+  .hero .label{opacity:.85;font-size:13px;font-weight:500;margin-top:12px}
+  .hero .big{font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:2px}
+  .hero .big small{font-size:18px;font-weight:600;opacity:.85;margin-left:4px}
+  .stats{display:flex;gap:10px;margin-top:14px}
+  .stat{flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:10px 12px}
+  .stat .v{font-size:20px;font-weight:700}
+  .stat .l{font-size:12px;opacity:.85}
+
+  /* Months */
+  .months{display:flex;gap:8px;overflow-x:auto;padding:18px 2px 6px;scrollbar-width:none}
+  .months::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--muted);
+    border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+
+  /* Table */
+  .card{background:var(--card);border-radius:20px;margin-top:12px;border:1px solid var(--line);overflow:hidden}
+  .row{display:grid;grid-template-columns:92px 74px 1fr;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--line)}
+  .row.head{border-top:0;background:var(--teal-soft);color:var(--teal);font-size:12px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.06em;padding:12px 14px}
+  .date{font-size:14px;font-weight:600}
+  .date .dow{display:block;font-size:11px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+  .row.today .date{color:var(--teal)}
+  .row.filled{background:linear-gradient(90deg,var(--teal-soft),transparent 70%)}
+  input{width:100%;border:1px solid transparent;background:transparent;color:var(--ink);font:inherit;font-size:16px;
+    padding:9px 10px;border-radius:10px;outline:none;transition:.15s}
+  input:hover{background:var(--bg)}
+  input:focus{background:var(--card);border-color:var(--teal-2);box-shadow:0 0 0 3px rgba(20,184,166,.18)}
+  input.hrs{text-align:center;font-weight:700}
+  input::placeholder{color:var(--muted);opacity:.5}
+  .foot{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-size:14px;color:var(--muted);
+    border-top:1px solid var(--line);background:var(--teal-soft)}
+  .foot b{color:var(--teal)}
+  .send{margin-top:14px}
+  .note{font-size:12px;color:var(--muted);text-align:center;margin-top:18px;line-height:1.5}
+
+  /* Welcome / forms */
+  .welcome{padding-top:30px}
+  .welcome .logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#0f766e,#14b8a6);
+    display:grid;place-items:center;margin-bottom:18px;box-shadow:0 10px 30px -12px rgba(15,118,110,.6)}
+  .welcome h2{font-size:30px;letter-spacing:-.03em;margin:0 0 6px}
+  .welcome p{color:var(--muted);margin:0 0 22px;line-height:1.5}
+  .field{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .field input{padding:6px 0 2px;border:0;box-shadow:none;background:transparent;font-size:17px}
+  .field small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+  .people{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+  .person{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;padding:14px 16px;font-size:16px;font-weight:600;cursor:pointer;text-align:left;color:var(--ink);font-family:inherit}
+  .person span{color:var(--muted);font-weight:500;font-size:13px}
+
+  dialog{border:0;border-radius:18px;padding:20px;background:var(--card);color:var(--ink);max-width:340px;width:90%}
+  dialog::backdrop{background:rgba(0,0,0,.4)}
+  dialog h3{margin-top:0}
+  .stack{display:flex;flex-direction:column;gap:8px}
+  .danger{color:#dc2626}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+    padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:.25s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ===== Welcome / setup screen ===== -->
+<div class="wrap welcome hidden" id="welcomeView">
+  <div class="logo">
+    <svg width="34" height="34" viewBox="0 0 100 100"><path d="M50 10 82 44 50 70 18 44Z" fill="#fff"/><path d="M50 70q-7 12 3 20" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+  </div>
+  <h2 id="welcomeTitle">Welcome to Kite Hours</h2>
+  <p>Log your instructing hours each day and send your monthly hours to the boss in one tap.</p>
+
+  <div id="peopleBlock" class="hidden">
+    <div class="people" id="people"></div>
+    <p style="margin:6px 0 12px">Or add another instructor on this phone:</p>
+  </div>
+
+  <div class="field">
+    <label for="nameInput">Your name</label>
+    <input id="nameInput" type="text" placeholder="e.g. Alex" autocomplete="given-name">
+  </div>
+  <div class="field">
+    <label for="priorInput">Hours you've already done</label>
+    <input id="priorInput" type="number" step="0.5" min="0" inputmode="decimal" placeholder="0">
+    <small>Leave at 0 if you're starting fresh.</small>
+  </div>
+  <div class="field">
+    <label for="startInput">Start logging from</label>
+    <input id="startInput" type="date">
+  </div>
+  <button class="icon-btn primary big-btn" id="startBtn">Let's go</button>
+</div>
+
+<!-- ===== Main log screen ===== -->
+<div class="wrap hidden" id="mainView">
+  <header>
+    <h1>Kite <span>Hours</span></h1>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙︎</button>
+  </header>
+
+  <div class="hero">
+    <div class="hi" id="greeting">Hey!</div>
+    <div class="label" id="heroLabel">Hours this month</div>
+    <div class="big" id="monthBig">0<small>hrs</small></div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="monthSessions">0</div><div class="l">Days taught</div></div>
+      <div class="stat"><div class="v" id="total">0</div><div class="l">Total hours</div></div>
+    </div>
+  </div>
+
+  <div class="months" id="months"></div>
+
+  <div class="card">
+    <div class="row head"><div>Date</div><div style="text-align:center">Hours</div><div>Client</div></div>
+    <div id="rows"></div>
+    <div class="foot"><span id="footLbl">Month total</span><b id="footHrs">0 hrs</b></div>
+  </div>
+
+  <button class="icon-btn primary big-btn send" id="sendBtn">Send December hours</button>
+
+  <p class="note">Your hours save automatically on this phone.<br>
+    Tip: add this page to your home screen so it opens like an app.</p>
+</div>
+
+<!-- ===== Settings ===== -->
+<dialog id="settings">
+  <h3>Settings</h3>
+  <div class="field">
+    <label for="setName">Name</label>
+    <input id="setName" type="text">
+  </div>
+  <div class="field">
+    <label for="setPrior">Hours done before starting</label>
+    <input id="setPrior" type="number" step="0.5" min="0" inputmode="decimal">
+  </div>
+  <div class="stack">
+    <button class="icon-btn primary" id="saveSet">Save</button>
+    <button class="icon-btn" id="switchBtn">Switch instructor</button>
+    <button class="icon-btn" id="cancelSet">Close</button>
+    <button class="icon-btn danger" id="deleteBtn">Delete my profile</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'kiteHours.v2';
+const MONTHS_AHEAD = 12;
+const MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const $ = id => document.getElementById(id);
+
+// Use the kite icon for the home-screen icon (iOS needs a PNG, so draw one).
+(() => {
+  const c = document.createElement('canvas'); c.width = c.height = 180;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0,0,180,180); g.addColorStop(0,'#0f766e'); g.addColorStop(1,'#14b8a6');
+  x.fillStyle = g; x.fillRect(0,0,180,180);
+  x.fillStyle = '#fff'; x.beginPath(); x.moveTo(90,28); x.lineTo(140,82); x.lineTo(90,124); x.lineTo(40,82); x.closePath(); x.fill();
+  x.strokeStyle = '#fff'; x.lineWidth = 8; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(90,124); x.quadraticCurveTo(76,140,94,158); x.stroke();
+  $('touchIcon').href = c.toDataURL('image/png');
+})();
+
+// ---- storage ----
+let db = JSON.parse(localStorage.getItem(KEY) || 'null') || { active: null, profiles: {} };
+const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+const me = () => db.profiles[db.active];
+
+const pad = n => String(n).padStart(2,'0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseIso = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const fmt = n => (Math.round(n*100)/100).toString();
+const now = new Date();
+const todayKey = iso(now);
+
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2200); }
+
+// ---- welcome ----
+function showWelcome(){
+  $('mainView').classList.add('hidden');
+  $('welcomeView').classList.remove('hidden');
+  $('nameInput').value = ''; $('priorInput').value = ''; $('startInput').value = todayKey;
+  const ids = Object.keys(db.profiles);
+  $('peopleBlock').classList.toggle('hidden', ids.length === 0);
+  $('welcomeTitle').textContent = ids.length ? 'Who\'s logging?' : 'Welcome to Kite Hours';
+  const list = $('people'); list.innerHTML = '';
+  ids.forEach(id => {
+    const p = db.profiles[id];
+    const b = document.createElement('button'); b.className = 'person';
+    b.innerHTML = `${escapeHtml(p.name)} <span>${fmt(totalOf(p))} hrs ›</span>`;
+    b.onclick = () => { db.active = id; save(); showMain(); };
+    list.appendChild(b);
+  });
+}
+$('startBtn').onclick = () => {
+  const name = $('nameInput').value.trim();
+  if (!name){ $('nameInput').focus(); toast('Pop your name in first'); return; }
+  const id = 'p' + Date.now();
+  db.profiles[id] = { name, prior: parseFloat($('priorInput').value) || 0, start: $('startInput').value || todayKey, entries: {} };
+  db.active = id; save(); showMain();
+};
+
+// ---- main ----
+let months = [], current = 0;
+function buildMonths(){
+  const s = parseIso(me().start);
+  months = [];
+  for (let i = 0; i < MONTHS_AHEAD; i++) months.push(new Date(s.getFullYear(), s.getMonth() + i, 1));
+  current = months.findIndex(m => m.getFullYear()===now.getFullYear() && m.getMonth()===now.getMonth());
+  if (current < 0) current = now < s ? 0 : months.length - 1;
+}
+function daysOf(m){
+  const s = parseIso(me().start), out = [], d = new Date(m);
+  if (d < s) d.setDate(s.getDate());
+  while (d.getMonth() === m.getMonth()){ out.push(new Date(d)); d.setDate(d.getDate()+1); }
+  return out;
+}
+const hrsIn = (p,k) => parseFloat(p.entries[k]?.h) || 0;
+const totalOf = p => (p.prior || 0) + Object.keys(p.entries).reduce((s,k) => s + hrsIn(p,k), 0);
+const monthName = m => `${MN[m.getMonth()]} ${m.getFullYear()}`;
+
+function showMain(){
+  $('welcomeView').classList.add('hidden');
+  $('mainView').classList.remove('hidden');
+  buildMonths(); render(); window.scrollTo(0,0);
+}
+
+function renderMonths(){
+  const el = $('months'); el.innerHTML = '';
+  months.forEach((m,i) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (i===current ? ' on' : '');
+    b.textContent = MN[m.getMonth()].slice(0,3) + (m.getMonth()===0 || i===0 ? ' ' + String(m.getFullYear()).slice(2) : '');
+    b.onclick = () => { current = i; render(); };
+    el.appendChild(b);
+    if (i===current) setTimeout(() => b.scrollIntoView({inline:'center',block:'nearest'}), 0);
+  });
+}
+
+function renderRows(){
+  const p = me(), el = $('rows'); el.innerHTML = '';
+  daysOf(months[current]).forEach(d => {
+    const k = iso(d), e = p.entries[k] || {};
+    const row = document.createElement('div');
+    row.className = 'row' + (k===todayKey ? ' today' : '') + (hrsIn(p,k) ? ' filled' : '');
+    row.innerHTML = `<div class="date"><span class="dow">${DOW[d.getDay()]}${k===todayKey?' · today':''}</span>${d.getDate()} ${MN[d.getMonth()].slice(0,3)}</div>
+      <input class="hrs" type="number" inputmode="decimal" step="0.5" min="0" placeholder="–" value="${escapeHtml(e.h ?? '')}">
+      <input class="client" type="text" placeholder="Client name" value="${escapeHtml(e.c ?? '')}">`;
+    const [h, c] = row.querySelectorAll('input');
+    const update = () => {
+      const v = { h: h.value, c: c.value.trim() };
+      if (!v.h && !v.c) delete p.entries[k]; else p.entries[k] = v;
+      row.classList.toggle('filled', !!hrsIn(p,k));
+      save(); renderTotals();
+    };
+    h.oninput = update; c.oninput = update;
+    el.appendChild(row);
+  });
+}
+
+function monthStats(){
+  const p = me(), days = daysOf(months[current]).map(iso);
+  return { p, days, hrs: days.reduce((s,k) => s + hrsIn(p,k), 0), taught: days.filter(k => hrsIn(p,k) > 0) };
+}
+
+function renderTotals(){
+  const { p, hrs, taught } = monthStats();
+  const m = months[current], isNow = m.getMonth()===now.getMonth() && m.getFullYear()===now.getFullYear();
+  $('greeting').textContent = `Hey ${p.name} 👋`;
+  $('heroLabel').textContent = isNow ? 'Hours this month' : `Hours in ${MN[m.getMonth()]}`;
+  $('monthBig').innerHTML = fmt(hrs) + '<small>hrs</small>';
+  $('monthSessions').textContent = taught.length;
+  $('total').textContent = fmt(totalOf(p));
+  $('footLbl').textContent = MN[m.getMonth()] + ' total';
+  $('footHrs').textContent = fmt(hrs) + ' hrs';
+  $('sendBtn').textContent = `Send ${MN[m.getMonth()]} hours`;
+}
+
+function render(){ renderMonths(); renderRows(); renderTotals(); }
+
+// ---- export as a plain, readable note ----
+function buildNote(){
+  const { p, hrs, taught } = monthStats();
+  const m = months[current];
+  const lines = [];
+  lines.push('KITE INSTRUCTING HOURS');
+  lines.push('');
+  lines.push(`Instructor: ${p.name}`);
+  lines.push(`Month: ${monthName(m)}`);
+  lines.push('');
+  if (taught.length === 0){
+    lines.push('No hours logged this month.');
+  } else {
+    taught.forEach(k => {
+      const d = parseIso(k), e = p.entries[k];
+      const date = `${DOW[d.getDay()]} ${d.getDate()} ${MN[d.getMonth()].slice(0,3)}`;
+      const h = fmt(parseFloat(e.h)) + (parseFloat(e.h) === 1 ? ' hr' : ' hrs');
+      lines.push(`${date.padEnd(12)} ${h.padEnd(9)} ${e.c || ''}`.trimEnd());
+    });
+  }
+  lines.push('');
+  lines.push(`TOTAL FOR ${MN[m.getMonth()].toUpperCase()}: ${fmt(hrs)} hours`);
+  lines.push(`Days taught: ${taught.length}`);
+  return { text: lines.join('\n'), file: `${p.name} - ${monthName(m)} hours.txt`, title: `${p.name} – ${monthName(m)} hours` };
+}
+
+$('sendBtn').onclick = async () => {
+  const { text, file, title } = buildNote();
+  const blob = new Blob([text], { type: 'text/plain' });
+  const f = new File([blob], file, { type: 'text/plain' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      await navigator.share({ files: [f], title });
+      return;
+    }
+    if (navigator.share) { await navigator.share({ title, text }); return; }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return; // they closed the share sheet
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = file; a.click();
+  toast('Saved as a note file');
+};
+
+// ---- settings ----
+const dlg = $('settings');
+$('settingsBtn').onclick = () => { $('setName').value = me().name; $('setPrior').value = me().prior; dlg.showModal(); };
+$('cancelSet').onclick = () => dlg.close();
+$('saveSet').onclick = () => {
+  const p = me();
+  p.name = $('setName').value.trim() || p.name;
+  p.prior = parseFloat($('setPrior').value) || 0;
+  save(); renderTotals(); dlg.close(); toast('Saved');
+};
+$('switchBtn').onclick = () => { dlg.close(); showWelcome(); };
+$('deleteBtn').onclick = () => {
+  if (!confirm(`Delete ${me().name}'s profile and all their hours on this phone? This can't be undone.`)) return;
+  delete db.profiles[db.active]; db.active = null; save(); dlg.close(); showWelcome();
+};
+
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ---- start ----
+if (db.active && db.profiles[db.active]) showMain(); else showWelcome();
+</script>
+</body>
+</html>
