@@ -97,7 +97,7 @@ const Log = {
 
     // money
     if (p.rate){
-      $('earned').textContent = money(hrs * p.rate);
+      $('earned').textContent = money(toward * p.rate);
       $('earnLbl').textContent = `Earned · R${fmt(p.rate)}/hr`;
     } else {
       $('earned').textContent = 'Set rate';
