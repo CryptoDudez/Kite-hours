@@ -61,13 +61,13 @@ const App = {
   },
 
   showTab(name){
+    if (!['log','cal'].includes(name)) name = 'log';
     App.tab = name;
     sessionStorage.setItem('kh.tab', name);
-    ['log','wind','cal'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== name));
+    ['log','cal'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== name));
     document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
     window.scrollTo(0, 0);
     if (name === 'log')  Log.render();
-    if (name === 'wind') Wind.show();
     if (name === 'cal')  Cal.show();
   },
 };

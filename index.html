@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0f766e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f766e'/%3E%3Cpath d='M50 16 78 46 50 70 22 46Z' fill='%23fff'/%3E%3Cpath d='M50 70q-6 10 2 16' stroke='%23fff' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" id="touchIcon">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <title>Kite Hours</title>
 </head>
 <body>
@@ -21,7 +21,7 @@
     <svg width="34" height="34" viewBox="0 0 100 100"><path d="M50 10 82 44 50 70 18 44Z" fill="#fff"/><path d="M50 70q-7 12 3 20" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
   </div>
   <h2 id="welcomeTitle">Welcome to Kite Hours</h2>
-  <p>Log your instructing hours, check the wind for lessons, and send your monthly hours to the boss in one tap.</p>
+  <p>Log your instructing hours, see your lessons, and send your monthly hours to the boss in one tap.</p>
 
   <div id="peopleBlock" class="hidden">
     <div class="people" id="people"></div>
@@ -81,36 +81,6 @@
     <p class="note">Your hours save automatically on this phone.</p>
   </section>
 
-  <!-- ---------- PERSPECTIVE ---------- -->
-  <section class="wrap hidden" id="tab-wind">
-    <header>
-      <h1>Perspec<span>tive</span></h1>
-      <button class="icon-btn" id="windRefresh">↻ Refresh</button>
-    </header>
-
-    <div class="levels" id="levelChips"></div>
-    <div class="lvl-desc" id="levelDesc"></div>
-
-    <h2 class="sec">Next 16 days · Langebaan</h2>
-    <div class="card" id="dayList"><div class="empty"><span class="spin"></span> Loading wind…</div></div>
-    <div class="legend">
-      <span><i class="dot d"></i> Definitely possible</span>
-      <span><i class="dot p"></i> Possible</span>
-      <span><i class="dot n"></i> No lessons</span>
-    </div>
-    <p class="note" id="windUpdated"></p>
-
-    <h2 class="sec">Lesson days in the forecast</h2>
-    <div class="card"><table class="t" id="dayTypes"></table></div>
-
-    <h2 class="sec">Reaching your goal</h2>
-    <div class="card" id="goalPlan"></div>
-
-    <h2 class="sec">How the app reads the wind</h2>
-    <div class="card pad" style="font-size:13px;line-height:1.55" id="rulesBox"></div>
-    <p class="note">Lesson calculations use the GFS model (Windguru's main forecast), via Open-Meteo.</p>
-  </section>
-
   <!-- ---------- CALENDAR ---------- -->
   <section class="wrap hidden" id="tab-cal">
     <header>
@@ -141,10 +111,6 @@
     <button data-tab="log" class="on">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6M8 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><path d="M8 11h8M8 15h5"/></svg>
       Log
-    </button>
-    <button data-tab="wind">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg>
-      Perspective
     </button>
     <button data-tab="cal">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
@@ -201,10 +167,9 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/core.js?v=3"></script>
-<script src="js/log.js?v=3"></script>
-<script src="js/wind.js?v=3"></script>
-<script src="js/calendar.js?v=3"></script>
+<script src="js/core.js?v=4"></script>
+<script src="js/log.js?v=4"></script>
+<script src="js/calendar.js?v=4"></script>
 <script>App.start();</script>
 </body>
 </html>
