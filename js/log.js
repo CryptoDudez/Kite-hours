@@ -80,10 +80,14 @@ const Log = {
 
     // goal
     const goal = p.goals[ymKey(m)] || 0;
+    // the hours you'd already done before you started logging count towards the month you started in
+    const before = ymKey(m) === p.start.slice(0,7) ? (p.prior || 0) : 0;
+    const toward = hrs + before;
     if (goal){
-      const pct = Math.min(100, Math.round(hrs / goal * 100));
+      const pct = Math.min(100, Math.round(toward / goal * 100));
       $('goalBar').style.width = pct + '%';
-      $('goalTxt').textContent = hrs >= goal ? `Goal of ${fmt(goal)} hrs smashed 🎉` : `${fmt(goal - hrs)} hrs to go · goal ${fmt(goal)} hrs`;
+      $('goalTxt').textContent = toward >= goal ? `Goal of ${fmt(goal)} hrs smashed 🎉`
+        : `${fmt(goal - toward)} hrs to go · goal ${fmt(goal)} hrs` + (before ? ` (incl. ${fmt(before)} done before)` : '');
       $('goalPct').textContent = pct + '%';
     } else {
       $('goalBar').style.width = '0';
