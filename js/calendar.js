@@ -2,7 +2,7 @@
    Google sign-in uses a redirect (works in the home-screen app on iPhone and Android). */
 
 // Paste the OAuth "Client ID" from Google Cloud here (see README). Not a secret.
-const GOOGLE_CLIENT_ID = '';
+const GOOGLE_CLIENT_ID = '449663959260-g0i82o8kr8mrsmi9o33bkr9mv51rp0q3.apps.googleusercontent.com';
 const GOOGLE_SCOPE = 'https://www.googleapis.com/auth/calendar.readonly';
 const GAPI = 'https://www.googleapis.com/calendar/v3';
 
