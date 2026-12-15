@@ -203,19 +203,19 @@ const Cal = {
       const timed = evs.filter(e => !e.allDay);
       const hrs = Math.round(timed.reduce((s,e) => s + (new Date(e.end) - new Date(e.start)) / 36e5, 0) * 2) / 2;
       if (hrs > 0) html += `<div class="pad"><button class="icon-btn primary big-btn" id="logFromCal">Log ${fmt(hrs)} hrs from these lessons</button></div>`;
-      Cal._pending = { hrs, names: timed.map(e => e.title).join(', ') };
+      Cal._pending = { hrs, lessons: timed.map(e => ({ h: String(Math.round((new Date(e.end) - new Date(e.start)) / 36e5 * 2) / 2), c: e.title })) };
     } else {
       html += `<div class="empty">${Cal.connected() ? 'No lessons in your calendar this day.' : 'No calendar connected yet.'}</div>`;
     }
-    if (logged && (logged.h || logged.c)) {
-      html += `<div class="foot"><span>Logged: ${escapeHtml(logged.c || '—')}</span><b>${fmt(hrsIn(p,k))} hrs</b></div>`;
+    if (logged && (logged.h || logged.c || logged.x)) {
+      const names = lessonsOf(p, k).map(l => l.c).filter(Boolean).join(', ');
+      html += `<div class="foot"><span>Logged: ${escapeHtml(names || '—')}</span><b>${fmt(hrsIn(p,k))} hrs</b></div>`;
     }
     $('calDay').innerHTML = html;
     const btn = $('logFromCal');
     if (btn) btn.onclick = () => {
-      const cur = p.entries[k];
-      if (cur && cur.h && !confirm(`You already logged ${cur.h} hrs on this day. Replace it?`)) return;
-      p.entries[k] = { h: String(Cal._pending.hrs), c: Cal._pending.names };
+      if (hrsIn(p, k) && !confirm(`You already logged ${fmt(hrsIn(p, k))} hrs on this day. Replace it?`)) return;
+      setLessons(p, k, Cal._pending.lessons);
       save(); Cal.render(); toast(`Logged ${fmt(Cal._pending.hrs)} hrs`);
     };
   },

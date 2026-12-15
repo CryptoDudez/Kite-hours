@@ -47,21 +47,36 @@ const Log = {
   renderRows(){
     const p = me(), el = $('rows'); el.innerHTML = '';
     Log.daysOf(Log.month()).forEach(d => {
-      const k = iso(d), e = p.entries[k] || {};
-      const row = document.createElement('div');
-      row.className = 'row' + (k === todayKey ? ' today' : '') + (hrsIn(p,k) ? ' filled' : '');
-      row.innerHTML = `<div class="date"><span class="dow">${DOW[d.getDay()]}${k === todayKey ? ' · today' : ''}</span>${d.getDate()} ${MN[d.getMonth()].slice(0,3)}</div>
-        <input class="hrs" type="number" inputmode="decimal" step="0.5" min="0" placeholder="–" value="${escapeHtml(e.h ?? '')}">
-        <input class="client" type="text" placeholder="Client name" value="${escapeHtml(e.c ?? '')}">`;
-      const [h, c] = row.querySelectorAll('input');
-      const update = () => {
-        const v = { h: h.value, c: c.value.trim() };
-        if (!v.h && !v.c) delete p.entries[k]; else p.entries[k] = v;
-        row.classList.toggle('filled', !!hrsIn(p,k));
+      const k = iso(d), day = document.createElement('div');
+      day.className = 'day-group' + (k === todayKey ? ' today' : '') + (hrsIn(p,k) ? ' filled' : '');
+      const lessons = lessonsOf(p, k);
+      if (!lessons.length) lessons.push({ h: '', c: '' });
+
+      const save1 = () => {
+        const list = [...day.querySelectorAll('.row')].map(r => ({ h: r.querySelector('.hrs').value, c: r.querySelector('.client').value.trim() }));
+        setLessons(p, k, list);
+        day.classList.toggle('filled', !!hrsIn(p,k));
         save(); Log.renderTotals();
       };
-      h.oninput = update; c.oninput = update;
-      el.appendChild(row);
+      const addRow = (l, first) => {
+        const row = document.createElement('div');
+        row.className = 'row' + (first ? '' : ' extra');
+        row.innerHTML = `<div class="date">${first
+            ? `<span class="dow">${DOW[d.getDay()]}${k === todayKey ? ' · today' : ''}</span>${d.getDate()} ${MN[d.getMonth()].slice(0,3)}`
+            : '<span class="more">+ lesson</span>'}</div>
+          <input class="hrs" type="number" inputmode="decimal" step="0.5" min="0" placeholder="–" value="${escapeHtml(l.h ?? '')}">
+          <input class="client" type="text" placeholder="Client name" value="${escapeHtml(l.c ?? '')}">
+          <button class="row-btn" aria-label="${first ? 'Add another lesson this day' : 'Remove this lesson'}">${first ? '+' : '×'}</button>`;
+        row.querySelectorAll('input').forEach(i => i.oninput = save1);
+        row.querySelector('.row-btn').onclick = () => {
+          if (first) { const r = addRow({ h: '', c: '' }, false); r.querySelector('.hrs').focus(); }
+          else { row.remove(); save1(); }
+        };
+        day.appendChild(row);
+        return row;
+      };
+      lessons.forEach((l, i) => addRow(l, i === 0));
+      el.appendChild(day);
     });
   },
 
@@ -127,9 +142,12 @@ const Log = {
     const lines = ['KITE INSTRUCTING HOURS', '', `Instructor: ${p.name}`, `Month: ${monthName}`, ''];
     if (!taught.length) lines.push('No hours logged this month.');
     taught.forEach(k => {
-      const d = parseIso(k), e = p.entries[k], n = parseFloat(e.h);
+      const d = parseIso(k);
       const date = `${DOW[d.getDay()]} ${d.getDate()} ${MN[d.getMonth()].slice(0,3)}`;
-      lines.push(`${date.padEnd(12)} ${(fmt(n) + (n === 1 ? ' hr' : ' hrs')).padEnd(9)} ${e.c || ''}`.trimEnd());
+      lessonsOf(p, k).filter(l => parseFloat(l.h) || l.c).forEach(l => {
+        const n = parseFloat(l.h) || 0;
+        lines.push(`${date.padEnd(12)} ${(fmt(n) + (n === 1 ? ' hr' : ' hrs')).padEnd(9)} ${l.c || ''}`.trimEnd());
+      });
     });
     lines.push('', `TOTAL FOR ${MN[m.getMonth()].toUpperCase()}: ${fmt(hrs)} hours`, `Days taught: ${taught.length}`);
     return { text: lines.join('\n'), file: `${p.name} - ${monthName} hours.txt`, title: `${p.name} – ${monthName} hours` };

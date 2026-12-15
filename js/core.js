@@ -26,7 +26,15 @@ for (const p of Object.values(db.profiles)) { p.goals ||= {}; p.rate ??= 0; p.en
 const save = () => localStorage.setItem(KEY, JSON.stringify(db));
 const me = () => db.profiles[db.active];
 
-const hrsIn   = (p, k) => parseFloat(p.entries[k]?.h) || 0;
+// A day holds one or more lessons: { h, c, x: [{h, c}, ...] } (x = extra lessons that day)
+const lessonsOf = (p, k) => { const e = p.entries[k]; return e ? [{ h: e.h, c: e.c }, ...(e.x || [])] : []; };
+function setLessons(p, k, list){
+  list = list.filter(l => l.h || l.c);
+  if (!list.length) { delete p.entries[k]; return; }
+  p.entries[k] = { h: list[0].h, c: list[0].c };
+  if (list.length > 1) p.entries[k].x = list.slice(1);
+}
+const hrsIn   = (p, k) => lessonsOf(p, k).reduce((s, l) => s + (parseFloat(l.h) || 0), 0);
 const totalOf = p => (p.prior || 0) + Object.keys(p.entries).reduce((s,k) => s + hrsIn(p,k), 0);
 const monthHoursOf = (p, ym) => Object.keys(p.entries).filter(k => k.startsWith(ym)).reduce((s,k) => s + hrsIn(p,k), 0);
 
