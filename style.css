@@ -36,9 +36,10 @@ h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--
 .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
 .bar i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .4s}
 .goal-txt{display:flex;justify-content:space-between;font-size:12px;margin-top:6px;opacity:.9;font-weight:500}
-.stats{display:flex;gap:10px;margin-top:14px}
-.stat{flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:10px 12px;min-width:0}
-.stat .v{font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats{display:flex;gap:8px;margin-top:14px}
+.stat{flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:10px 10px;min-width:0}
+.stat.money{flex:1.5}
+.stat .v{font-size:19px;font-weight:700;white-space:nowrap}
 .stat .l{font-size:12px;opacity:.85}
 .stat.tap{cursor:pointer}
 

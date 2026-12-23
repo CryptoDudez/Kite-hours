@@ -113,11 +113,18 @@ const Log = {
     // money
     if (p.rate){
       $('earned').textContent = money(toward * p.rate);
+      Log.fitMoney();
       $('earnLbl').textContent = `Earned · R${fmt(p.rate)}/hr`;
     } else {
       $('earned').textContent = 'Set rate';
       $('earnLbl').textContent = 'Earned';
     }
+  },
+
+  fitMoney(){
+    const el = $('earned'); el.style.fontSize = '';
+    let size = 19;
+    while (el.scrollWidth > el.clientWidth && size > 12) el.style.fontSize = (--size) + 'px';
   },
 
   /* ----- goal dialog ----- */
@@ -172,3 +179,4 @@ $('goalSave').onclick = () => Log.saveGoal();
 $('goalCancel').onclick = () => $('goalDlg').close();
 $('earnStat').onclick = () => Settings.open(true);
 $('sendBtn').onclick = () => Log.send();
+window.addEventListener('resize', () => me() && Log.fitMoney());
